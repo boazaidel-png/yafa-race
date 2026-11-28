@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="המירוץ ליפה">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffd9df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#341634" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>המירוץ ליפה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, tender — a couple's private race to meet their daughter
+   IDEA: a race track: two lanes, "משימות" vs "זמן", finish line = 28/12
+   PICTURE: the track, a stroller racing the calendar to the flag
+   COLOUR and TYPE: blush field, deep berry ink, tangerine accent; Fredoka titles, Rubik body
+   LAYOUT: phone-first single column, compact race header, folding sections, bottom tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7f5,#1a0f1c);--band:light-dark(#ffd9df,#341634);--ink:light-dark(#3f0f31,#ffe9ef);
+--mute:light-dark(#8a5a78,#c9a3b8);--card:light-dark(#ffffff,#251626);--line:light-dark(#f2d3dc,#4a2a47);
+--acc:#ff6b3d;--berry:light-dark(#b8285f,#ff7fa8);--road:light-dark(#4a2f48,#0e070f);
+--boaz:light-dark(#1f7a8c,#5fd0e3);--shaked:light-dark(#c2366b,#ff86b0);--both:light-dark(#d9661f,#ffab6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.fred{font-family:Fredoka,Rubik,sans-serif;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{background:var(--band);padding:calc(18px + env(safe-area-inset-top)) 0 20px;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:700}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:3px;flex:none}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 13px;font-size:15px;min-height:38px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.count{display:flex;align-items:baseline;gap:10px;margin-top:10px;flex-wrap:wrap}
+.big{font-family:Fredoka;font-weight:700;font-size:clamp(44px,12vw,64px);line-height:.95;color:var(--berry)}
+.cl{font-size:15px;color:var(--mute)}.cl b{color:var(--ink);font-weight:500}
+.track{margin-top:14px;background:var(--road);border-radius:20px;padding:10px 14px 12px;color:#fff}
+.lane{position:relative;height:42px}
+.lane .rail{position:absolute;inset:19px 0 auto 0;height:4px;border-radius:2px;background:repeating-linear-gradient(to left,#ffffff55 0 14px,transparent 14px 26px)}
+.lane .fill{position:absolute;top:17px;right:0;height:8px;border-radius:4px;transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+.lane .tok{position:absolute;top:2px;width:38px;height:38px;margin-right:-19px;border-radius:50%;display:grid;place-items:center;transition:right .8s cubic-bezier(.3,1.4,.5,1);box-shadow:0 3px 0 #0005}
+.lane .lbl{position:absolute;top:-3px;right:0;font-size:12px;opacity:.7}
+.flag{position:absolute;left:-2px;top:2px;bottom:2px;width:16px;background:conic-gradient(#fff 25%,#222 0 50%,#fff 0 75%,#222 0) 0 0/8px 8px;border-radius:3px}
+.verdict{margin-top:6px;font-family:Fredoka;font-size:18px;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.verdict small{font-family:Rubik;font-weight:400;font-size:13px;opacity:.75;white-space:nowrap}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.sc{background:var(--card);border-radius:14px;padding:8px 12px;border:2px solid transparent}
+.sc.me{border-color:var(--ink)}
+.sc span{font-size:13px;color:var(--mute);display:block}.sc b{font-family:Fredoka;font-size:24px;line-height:1.1}
+.daily{margin-top:12px;background:var(--card);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;border:2px dashed var(--berry)}
+.daily .tx{flex:1}.daily small{color:var(--mute);font-size:13px;display:block}
+.daily b{font-weight:500}
+main{padding-top:18px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+.pill{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-size:15px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 8px}
+.sh h2{font-size:21px}.sh span{font-size:14px;color:var(--mute)}
+.acc{background:var(--card);border-radius:18px;margin-bottom:10px;border:2px solid var(--line);overflow:hidden}
+.acc.full{border-color:var(--both)}
+.ah{width:100%;border:0;background:none;display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:4px 10px;align-items:center;padding:13px 14px;text-align:start;min-height:56px}
+.ah h3{font-size:18px;font-weight:600}
+.ah .n{font-size:14px;color:var(--mute);white-space:nowrap}
+.ah .chev{transition:transform .25s;color:var(--mute)}
+.acc.open .chev{transform:rotate(180deg)}
+.ah .bar{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.ah .bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .5s}
+.ab{display:none;padding:0 14px 12px}
+.acc.open .ab{display:block}
+ul{list-style:none;margin:0;padding:0}
+.t{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.ck{flex:none;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--berry);background:none;display:grid;place-items:center;color:#fff;font-weight:700}
+.t.dn .ck{background:var(--berry)}
+.t.dn .tt b{text-decoration:line-through;color:var(--mute);font-weight:400}
+.tt{flex:1;border:0;background:none;text-align:start;padding:6px 0;min-height:40px}
+.tt b{font-weight:400;display:block}
+.tt small{display:block;font-size:13px;color:var(--mute)}
+.tt small.late{color:var(--acc);font-weight:700}
+.own{flex:none;border:0;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;min-height:30px;min-width:52px;background:var(--line);color:var(--mute)}
+.own.boaz{background:var(--boaz);color:#fff}.own.shaked{background:var(--shaked);color:#fff}.own.both{background:var(--both);color:#fff}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg);font-size:16px;min-height:44px}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-weight:500;min-height:44px;white-space:nowrap}
+.btn.alt{background:var(--band);color:var(--ink)}
+.btn.warn{background:var(--acc);color:#fff}
+.btn.sm{min-height:38px;padding:7px 13px;font-size:15px}
+.lnk{border:0;background:none;color:var(--mute);font-size:14px;padding:8px 0;min-height:36px;text-decoration:underline}
+.newcat{width:100%;border:2.5px dashed var(--line);border-radius:18px;background:none;min-height:56px;font-family:Fredoka;font-size:17px;color:var(--mute);margin-top:4px}
+.grp h3{font-size:17px;margin:18px 2px 6px}
+.grp .t{background:var(--card);border-radius:14px;padding:6px 12px;margin-bottom:6px;border:0}
+.bonus{display:grid;gap:8px}
+.bc{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.bc .tx{flex:1}.bc small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.bc.added{opacity:.55}
+.intro{color:var(--mute);margin:0 2px 4px}
+.notes{display:grid;gap:12px;margin-top:14px}
+.note{background:var(--card);border-radius:18px;padding:14px 16px;border-top:6px solid var(--shaked);white-space:pre-wrap}
+.note.boaz{border-top-color:var(--boaz)}
+.note .by{font-size:13px;color:var(--mute);margin-top:8px;display:flex;justify-content:space-between;align-items:center;white-space:normal}
+textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);min-height:110px;font-size:16px;resize:vertical}
+.empty{color:var(--mute);padding:14px 0}
+.status{font-size:14px;color:var(--mute);margin-top:10px}
+.tabs{position:fixed;bottom:0;inset-inline:0;z-index:10;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tabs button{border:0;background:none;border-radius:14px;padding:6px 2px;min-height:56px;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mute)}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{background:var(--band);color:var(--ink);font-weight:500}
+.gate{position:fixed;inset:0;z-index:40;background:var(--band);display:grid;place-items:center;padding:24px}.gate[hidden]{display:none}.gate .box{width:min(400px,100%);display:grid;gap:14px;text-align:center}.gate input{border:2px solid var(--line);border-radius:14px;padding:12px;font-size:18px;text-align:center;background:var(--card);direction:ltr}.gate .err{color:var(--acc);min-height:1.4em}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.mbox{background:var(--card);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:min(560px,100%);display:grid;gap:12px}
+.mbox label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.mbox input,.mbox select{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:16px;min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-family:Fredoka;font-size:17px;transition:.3s;z-index:30;width:max-content;max-width:92vw;text-align:center;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.conf{position:fixed;pointer-events:none;z-index:31;width:9px;height:14px;border-radius:2px;animation:fall 1.1s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}.lane .fill,.lane .tok,.chev{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>המירוץ ליפה</h1><div class="seg" role="group" aria-label="מי משתמש עכשיו"><button data-me="boaz">בועז</button><button data-me="shaked">שקד</button></div></div>
+  <div class="count"><span class="big" id="days">–</span><span class="cl"><b id="dlabel">ימים לקו הסיום</b> · <span id="week"></span></span></div>
+  <div class="track" aria-label="מסלול המירוץ">
+    <div class="lane"><span class="lbl">משימות</span><div class="rail"></div><div class="fill" id="fT" style="background:var(--acc)"></div><div class="tok" id="kT" style="background:var(--acc)"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 11h13a6 6 0 0 1-6 6H8a4 4 0 0 1-4-4z" fill="#fff"/><path d="M17 11V5a6 6 0 0 1 5 6z" fill="#fff" opacity=".8"/><circle cx="8" cy="21" r="2.4" fill="#fff"/><circle cx="16" cy="21" r="2.4" fill="#fff"/></svg></div><div class="flag"></div></div>
+    <div class="lane"><span class="lbl">הזמן</span><div class="rail"></div><div class="fill" id="fD" style="background:#ffffff66"></div><div class="tok" id="kD" style="background:#fff"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#4a2f48" stroke-width="2.4"/><path d="M11 6v5l3.5 2" stroke="#4a2f48" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div class="flag"></div></div>
+    <div class="verdict"><span id="verdict">טוענים את המסלול…</span><small id="pct"></small></div>
+  </div>
+  <div class="score" id="score"></div>
+  <div class="daily" id="daily" hidden></div>
+</div></header>
+
+<main><div class="wrap">
+  <section id="v-track">
+    <div class="filters" id="filters"></div>
+    <div id="cats"></div>
+  </section>
+  <section id="v-plan" hidden><div id="plan"></div></section>
+  <section id="v-bonus" hidden>
+    <div class="sh"><h2>תחנות בונוס</h2><span id="bcount"></span></div>
+    <p class="intro">רעיונות שיהפכו את החודש הזה לכיף יותר. לוחצים + והתחנה נכנסת למסלול.</p>
+    <div id="bonus"></div>
+  </section>
+  <section id="v-notes" hidden>
+    <div class="sh"><h2>מכתבים ליפה</h2></div>
+    <p class="intro">כמה מילים ממך אליה, מתי שבא לכם. בסוף החודש יהיה לכם מכתב שלם לתת לה יום אחד.</p>
+    <textarea id="noteTxt" placeholder="יפה שלנו,"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="noteAdd">לשמור את המכתב</button></div>
+    <div class="notes" id="notes"></div>
+  </section>
+  <div class="status" id="status"></div>
+</div></main>
+
+<nav class="tabs"><div class="in">
+  <button data-tab="track" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>המסלול</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>לו״ז</button>
+  <button data-tab="bonus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>בונוס</button>
+  <button data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>מכתבים</button>
+</div></nav>
+
+<div class="gate" id="gate" hidden><form class="box" id="gateForm"><h1>המירוץ ליפה</h1><p class="intro">כאן נכנסים רק שקד ובועז. הכניסו את קוד המשפחה פעם אחת.</p><input id="gateCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="קוד המשפחה" aria-label="קוד המשפחה"><button class="btn">כניסה</button><div class="err" id="gateErr"></div></form></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const DUE=new Date(2026,11,28),START=new Date(2026,10,28),DAY=864e5;
+const WHO={boaz:'בועז',shaked:'שקד',both:'ביחד'};
+const CYCLE=['','boaz','shaked','both'];
+const SIZE={35:'מלון דבש',36:'חסה רומית',37:'כרוב',38:'כרישה',39:'אבטיח קטן',40:'דלעת קטנה',41:'דלעת',42:'דלעת גדולה'};
+// [theme, target category, title, tip, owner]
+const BONUS=[
+ ['לוגיסטיקה ללידה','הכנות ללידה','להתקין סלקל באוקטביה','ולבדוק שהוא יושב יציב ושהרצועות מכוונות','boaz'],
+ ['לוגיסטיקה ללידה','הכנות ללידה','לסגור מי לוקח את הכלבה בזמן הלידה','כולל מפתח, אוכל ושעות טיול',''],
+ ['לוגיסטיקה ללידה','הכנות ללידה','נסיעת ניסיון לאסף הרופא','לבדוק כמה זמן לוקח ואיפה חונים, גם בלילה','both'],
+ ['לוגיסטיקה ללידה','הכנות ללידה','רשימת טלפונים חשובים במקום אחד','בית חולים, דולה, מי שלוקח את הכלבה, משפחה',''],
+ ['לוגיסטיקה ללידה','הכנות ללידה','לאסוף את מסמכי ההיריון לתיקייה אחת','בדיקות, כרטיס מעקב, מכתבים מהרופאה','shaked'],
+ ['לוגיסטיקה ללידה','הכנות ללידה','להחליט מי מקבל הודעה ראשונה ומתי','ואם מעדכנים בזמן הלידה או רק אחרי','both'],
+ ['לוגיסטיקה ללידה','הכנות ללידה','להוריד אפליקציה לספירת צירים','ולנסות אותה פעם אחת לפני',''],
+ ['לוגיסטיקה ללידה','הכנות ללידה','לשמור את הרכב עם חצי מיכל דלק לפחות','מעכשיו ועד הלידה','boaz'],
+ ['הבית מוכן','קניות ציוד','בגדים במידת 0-3 חודשים','ולכבס אותם בכביסה עדינה לפני',''],
+ ['הבית מוכן','קניות ציוד','מדחום לתינוקות','',''],
+ ['הבית מוכן','קניות ציוד','ערכת טיפוח: מספריים לציפורניים ומברשת רכה','',''],
+ ['הבית מוכן','קניות ציוד','כיסוי חורף לסלקל או לעגלה','דצמבר, כבר קר בחוץ',''],
+ ['הבית מוכן','משימות והשלמות','לתרגל פתיחה וקיפול של העגלה','ולבדוק שהיא נכנסת לבגאז׳','boaz'],
+ ['הבית מוכן','משימות והשלמות','להכין סל החתלה נייד לסלון','טיטולים, מגבונים, משחה וחיתול בד',''],
+ ['הבית מוכן','משימות והשלמות','לשטוף ולעקר מוצצים ובקבוקים','',''],
+ ['הבית מוכן','משימות והשלמות','לבדוק שגלאי העשן בבית עובד','',''],
+ ['אחרי שחוזרים הביתה','אחרי שחוזרים הביתה','לבשל ולהקפיא ארוחות לשבועיים הראשונים','ערב בישול משותף עם מוזיקה טובה','both'],
+ ['אחרי שחוזרים הביתה','אחרי שחוזרים הביתה','להכין פינת הנקה ומנוחה','כרית, מים, חטיפים, מטען ארוך',''],
+ ['אחרי שחוזרים הביתה','אחרי שחוזרים הביתה','לסכם חוקי ביקורים לשבועות הראשונים','מי, מתי וכמה זמן – ושיהיה למי להפנות','both'],
+ ['אחרי שחוזרים הביתה','אחרי שחוזרים הביתה','לדבר על חלוקת לילות ותורנויות','מי קם מתי, ומתי כל אחד ישן רצוף','both'],
+ ['אחרי שחוזרים הביתה','אחרי שחוזרים הביתה','לבחור טיפת חלב ורופא ילדים','',''],
+ ['אחרי שחוזרים הביתה','אחרי שחוזרים הביתה','לבדוק זכויות חופשת לידה ודמי לידה','מה מגיע לכל אחד ומה צריך להגיש',''],
+ ['אחרי שחוזרים הביתה','אחרי שחוזרים הביתה','להזמין מראש סל קניות בסיסי לבית','שיגיע יום אחרי שחוזרים',''],
+ ['רגעים לשנינו','רגעים לשנינו','דייט אחרון כזוג','במסעדה שאתם הכי אוהבים','both'],
+ ['רגעים לשנינו','רגעים לשנינו','צילומי היריון','בבית, בטבע או עם צלם – העיקר שיהיו','both'],
+ ['רגעים לשנינו','רגעים לשנינו','ערב סרט בפיג׳מות','עם הנשנושים הכי לא בריאים','both'],
+ ['רגעים לשנינו','רגעים לשנינו','לבחור שיר שיתנגן כשיפה נכנסת הביתה','','both'],
+ ['רגעים לשנינו','רגעים לשנינו','בוקר עצלן עם ארוחת בוקר במיטה','','both'],
+ ['רגעים לשנינו','רגעים לשנינו','טיול רגוע בטבע עם הכלבה','אחרון כשלושה, לפני שנהיים ארבעה','both'],
+ ['רגעים לשנינו','רגעים לשנינו','צילום בטן שבועי באותה תנוחה','ובסוף לחבר לסרטון קצר','both'],
+ ['רגעים לשנינו','רגעים לשנינו','ערב חברים "לפני יפה"','','both'],
+ ['רגעים לשנינו','רגעים לשנינו','לכתוב כל אחד 10 דברים שמרגשים אותו','ולהקריא אחד לשנייה','both'],
+ ['רגעים לשנינו','רגעים לשנינו','קופסת זיכרונות ליפה','אולטרסאונד, הצמיד מבית החולים, המכתבים מכאן','both'],
+ ['רגעים לשנינו','רגעים לשנינו','לבחור את הבגד הראשון שבו יפה יוצאת הביתה','','both'],
+ ['הפתעות קטנות','הפתעות קטנות','בועז מזמין לשקד עיסוי היריון','','boaz'],
+ ['הפתעות קטנות','הפתעות קטנות','פרחים בלי שום סיבה','','boaz'],
+ ['הפתעות קטנות','הפתעות קטנות','פלייליסט ללידה','שירים שמרגיעים ושירים שנותנים כוח','boaz'],
+ ['הפתעות קטנות','הפתעות קטנות','חטיפים אהובים לתיק הלידה','שיהיה כוח לשניכם','shaked'],
+ ['הפתעות קטנות','הפתעות קטנות','פתק מעודד מוסתר בתיק הלידה','כל אחד כותב לשני, בלי לספר','both'],
+ ['הפתעות קטנות','הפתעות קטנות','שקד כותבת לבועז מכתב "אבא טרי"','לפתוח רק אחרי הלידה','shaked'],
+ ['הפתעות קטנות','הפתעות קטנות','מתנה קטנה ליפה מכל אחד מכם','משהו לשמור לה לעתיד','both'],
+];
+const THEMES=[...new Set(BONUS.map(b=>b[0]))];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,cats=[],tasks=[],notes=[],tab='track',filt='all',me='',open=null;
+try{me=localStorage.getItem('yafa-me')||'';open=JSON.parse(localStorage.getItem('yafa-open')||'null')}catch(e){}
+try{const h=location.hash.slice(1);if(['track','plan','bonus','notes'].includes(h))tab=h}catch(e){}
+const saveOpen=()=>{open=open||[];try{localStorage.setItem('yafa-open',JSON.stringify(open))}catch(e){}};
+
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=s=>{if(!s)return'';const[y,m,d]=s.split('-');return +d+'/'+ +m};
+const sorted=a=>[...a].sort((x,y)=>(x.ord??0)-(y.ord??0)||String(x.id).localeCompare(y.id));
+const has=title=>tasks.some(x=>x.title===title);
+
+function header(){
+  const t=today(),left=Math.max(0,Math.round((DUE-t)/DAY)),g=280-left,w=Math.floor(g/7),dd=g%7;
+  $('#days').textContent=left;
+  $('#dlabel').textContent=left===0?'היום זה היום!':left===1?'יום לקו הסיום':'ימים לקו הסיום';
+  $('#week').textContent=`שבוע ${w}+${dd}`+(SIZE[w]?` · בגודל של ${SIZE[w]}`:'');
+  const tp=Math.min(1,Math.max(0,(t-START)/(DUE-START)));
+  const tot=tasks.length,dn=tasks.filter(x=>x.done).length,kp=tot?dn/tot:0;
+  const set=(f,k,p)=>{const v=(4+p*88).toFixed(1)+'%';$(f).style.width=v;$(k).style.right=v};
+  set('#fT','#kT',kp);set('#fD','#kD',tp);
+  $('#pct').textContent=tot?`${dn}/${tot} · ${Math.round(kp*100)}%`:'';
+  let v;
+  if(!tot)v='המסלול ריק – הוסיפו משימה ראשונה';
+  else if(dn===tot)v='הכל סגור! עכשיו רק מחכים ליפה';
+  else if(kp>=tp+.05)v='אתם מקדימים את השעון!';
+  else if(kp>=tp-.05)v='ראש בראש עם הזמן';
+  else v=`יפה מתקרבת – קדימה!`;
+  $('#verdict').textContent=v;
+  const pts={boaz:0,shaked:0};
+  tasks.forEach(x=>{if(x.done&&pts[x.doneBy]!=null)pts[x.doneBy]++});
+  $('#score').innerHTML=['boaz','shaked'].map(k=>`<div class="sc${me===k?' me':''}"><span>${WHO[k]} סגר${k==='shaked'?'ה':''}</span><b style="color:var(--${k})">${pts[k]}</b></div>`).join('')+`<div class="sc"><span>נשארו</span><b>${tot-dn}</b></div>`;
+  document.querySelectorAll('[data-me]').forEach(b=>b.classList.toggle('on',b.dataset.me===me));
+  const pool=BONUS.map((b,i)=>i).filter(i=>!has(BONUS[i][2]));
+  const d=$('#daily');
+  if(pool.length&&db){const i=pool[Math.floor(t/DAY)%pool.length];d.hidden=false;
+    d.innerHTML=`<div class="tx"><small>תחנת בונוס של היום</small><b>${esc(BONUS[i][2])}</b></div><button class="btn sm" data-bonus="${i}">+ למסלול</button>`}
+  else d.hidden=true;
+}
+
+function row(x,showCat){
+  const late=!x.done&&x.due&&x.due<ymd(today());
+  const cat=showCat?cats.find(c=>c.id===x.cat):null;
+  const sub=[x.due?(late?'באיחור · ':'עד ')+fmt(x.due):'',cat?cat.name:''].filter(Boolean).join(' · ');
+  return `<li class="t${x.done?' dn':''}" data-id="${esc(x.id)}">
+   <button class="ck" data-act="done" aria-label="${x.done?'ביטול סימון':'סימון כבוצע'}">${x.done?'✓':''}</button>
+   <button class="tt" data-act="edit"><b>${esc(x.title)}</b>${sub?`<small class="${late?'late':''}">${esc(sub)}</small>`:''}</button>
+   <button class="own ${esc(x.owner||'')}" data-act="own" aria-label="מי אחראי">${x.owner?WHO[x.owner]||'':'מי?'}</button></li>`;
+}
+
+function acc(c,pass){
+  const all=tasks.filter(x=>x.cat===c.id),dn=all.filter(x=>x.done).length;
+  const list=sorted(all).sort((a,b)=>(a.done?1:0)-(b.done?1:0)).filter(pass);
+  const isOpen=(open||[]).includes(c.id);
+  return `<div class="acc${isOpen?' open':''}${all.length&&dn===all.length?' full':''}" data-cat="${esc(c.id)}">
+   <button class="ah" data-act="toggle" aria-expanded="${isOpen}"><h3>${esc(c.name)}</h3><span class="n">${dn}/${all.length}</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span class="bar"><i style="width:${all.length?dn/all.length*100:0}%"></i></span></button>
+   <div class="ab"><ul>${list.map(x=>row(x)).join('')||`<li class="empty">${all.length?'אין כאן משימות בסינון הזה':'עוד אין כאן משימות'}</li>`}</ul>
+    <form class="add" data-add="${esc(c.id)}"><input placeholder="${c.kind==='bag'?'עוד משהו לתיק…':'משימה חדשה…'}" aria-label="הוספה ל${esc(c.name)}"><button class="btn alt" aria-label="הוספה">+</button></form>
+    <button class="lnk" data-act="cat">עריכת הקטגוריה</button></div></div>`;
+}
+
+function renderTrack(){
+  if(open===null&&cats.length){open=sorted(cats).slice(0,1).map(c=>c.id);saveOpen()}
+  $('#filters').innerHTML=[['all','הכל'],['open','פתוחות'],['mine','שלי'],['nobody','בלי אחראי']].map(([k,l])=>`<button class="pill${filt===k?' on':''}" data-f="${k}">${l}</button>`).join('');
+  const pass=x=>filt==='all'||(filt==='open'&&!x.done)||(filt==='mine'&&(x.owner===me||x.owner==='both'))||(filt==='nobody'&&!x.owner&&!x.done);
+  const sec=(title,list)=>{if(!list.length)return'';const ids=new Set(list.map(c=>c.id)),a=tasks.filter(x=>ids.has(x.cat));
+    return `<div class="sh"><h2>${title}</h2><span>${a.filter(x=>x.done).length}/${a.length}</span></div>`+list.map(c=>acc(c,pass)).join('')};
+  const s=sorted(cats);
+  $('#cats').innerHTML=(cats.length?sec('משימות',s.filter(c=>c.kind!=='bag'))+sec('תיקים לארוז',s.filter(c=>c.kind==='bag')):'<p class="empty">עוד אין קטגוריות.</p>')+`<button class="newcat" data-act="newcat">+ קטגוריה חדשה</button>`;
+}
+
+function renderPlan(){
+  const t=ymd(today()),wk=ymd(new Date(today().getTime()+7*DAY));
+  const ids=new Set(cats.filter(c=>c.kind!=='bag').map(c=>c.id));
+  const openT=tasks.filter(x=>!x.done&&ids.has(x.cat)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  const g=[['באיחור',x=>x.due&&x.due<t],['השבוע',x=>x.due&&x.due>=t&&x.due<=wk],['בהמשך',x=>x.due&&x.due>wk],['עוד לא נקבע מתי',x=>!x.due]];
+  $('#plan').innerHTML='<p class="intro" style="margin-top:4px">כל המשימות הפתוחות לפי תאריך. לוחצים על משימה כדי לקבוע לה תאריך ואחראי.</p>'+(g.map(([n,f])=>{const l=openT.filter(f);return l.length?`<div class="grp"><h3>${n} · ${l.length}</h3><ul>${l.map(x=>row(x,1)).join('')}</ul></div>`:''}).join('')||'<p class="empty">אין משימות פתוחות. איזה צוות!</p>');
+}
+
+function renderBonus(){
+  const n=BONUS.filter(b=>has(b[2])).length;
+  $('#bcount').textContent=`${n} מתוך ${BONUS.length} במסלול`;
+  $('#bonus').innerHTML=THEMES.map(th=>`<div class="grp"><h3>${esc(th)}</h3><div class="bonus">${BONUS.map((b,i)=>b[0]!==th?'':(has(b[2])
+    ?`<div class="bc added"><div class="tx"><b>${esc(b[2])}</b><small>כבר במסלול</small></div></div>`
+    :`<div class="bc"><div class="tx"><b>${esc(b[2])}</b>${b[3]?`<small>${esc(b[3])}</small>`:''}</div><button class="btn sm" data-bonus="${i}" aria-label="הוספה למסלול">+</button></div>`)).join('')}</div></div>`).join('');
+}
+
+function renderNotes(){
+  $('#notes').innerHTML=[...notes].sort((a,b)=>(b.at||0)-(a.at||0)).map(n=>`<div class="note ${esc(n.by)}" data-note="${esc(n.id)}">${esc(n.text)}<div class="by"><span>${esc(WHO[n.by]||'')} · ${new Date(n.at||0).toLocaleDateString('he-IL')}</span><button class="lnk" data-act="delnote">מחיקה</button></div></div>`).join('')||'<p class="empty">עוד אין מכתבים. מי כותב ראשון?</p>';
+}
+
+function render(){
+  header();
+  ['track','plan','bonus','notes'].forEach(k=>{$('#v-'+k).hidden=tab!==k});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  if(tab==='track')renderTrack();else if(tab==='plan')renderPlan();else if(tab==='bonus')renderBonus();else renderNotes();
+}
+
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(el){const r=el.getBoundingClientRect(),cs=['#ff6b3d','#c2366b','#1f7a8c','#ffc94d','#ff86b0'];
+  for(let i=0;i<22;i++){const p=document.createElement('i');p.className='conf';p.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${cs[i%5]};--dx:${(Math.random()-.5)*220}px;--dy:${-40-Math.random()*160}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),1200)}}
+
+async function w(fn){if(!db){toast('אין חיבור לנתונים כרגע');return}try{return await fn()}catch(e){toast(e?.code==='permission-denied'?'אין הרשאה – בדקו את קוד המשפחה':'השמירה לא הצליחה, נסו שוב')}}
+const T=id=>db.collection('tasks').doc(id),C=id=>db.collection('cats').doc(id);
+const needMe=()=>{if(!me){toast('קודם בחרו למעלה: בועז או שקד');return false}return true};
+const nextOrd=l=>Math.max(0,...l.map(k=>k.ord||0))+1;
+
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+const close=()=>$('#modal').classList.remove('on');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.x==='close')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function editTask(x){
+  modal(`<h3 class="fred" style="font-size:22px">עריכת משימה</h3>
+   <label>מה צריך לעשות<input id="eT" value="${esc(x.title)}"></label>
+   <label>מי אחראי<select id="eO">${CYCLE.map(k=>`<option value="${k}"${(x.owner||'')===k?' selected':''}>${k?WHO[k]:'עוד לא החלטנו'}</option>`).join('')}</select></label>
+   <label>עד מתי<input id="eD" type="date" value="${esc(x.due||'')}" min="2026-11-01" max="2027-03-31"></label>
+   <label>קטגוריה<select id="eC">${sorted(cats).map(c=>`<option value="${esc(c.id)}"${c.id===x.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+   <div class="row"><button class="btn" id="eS">שמירה</button><button class="btn alt" data-x="close">ביטול</button><button class="btn warn" id="eX" style="margin-inline-start:auto">מחיקה</button></div>`);
+  $('#eS').onclick=()=>{const title=$('#eT').value.trim();if(!title)return;close();w(()=>T(x.id).update({title,owner:$('#eO').value,due:$('#eD').value,cat:$('#eC').value}))};
+  $('#eX').onclick=()=>{$('#eX').textContent='בטוח? לחצו שוב';$('#eX').onclick=()=>{close();w(()=>T(x.id).delete())}};
+}
+function editCat(c){
+  const n=c?tasks.filter(x=>x.cat===c.id).length:0;
+  modal(`<h3 class="fred" style="font-size:22px">${c?'עריכת קטגוריה':'קטגוריה חדשה'}</h3>
+   <label>שם<input id="cN" value="${esc(c?.name||'')}" placeholder="למשל: רגעים לשנינו"></label>
+   <label>סוג<select id="cK"><option value="">משימות</option><option value="bag"${c?.kind==='bag'?' selected':''}>תיק לארוז</option></select></label>
+   <div class="row"><button class="btn" id="cS">שמירה</button><button class="btn alt" data-x="close">ביטול</button>${c?'<button class="btn warn" id="cX" style="margin-inline-start:auto">מחיקה</button>':''}</div>`);
+  $('#cS').onclick=async()=>{const name=$('#cN').value.trim(),kind=$('#cK').value;if(!name)return;close();
+    if(c)w(()=>C(c.id).update({name,kind}));
+    else{const r=await w(()=>db.collection('cats').add({name,kind,ord:nextOrd(cats)}));if(r){open=[...(open||[]),r.id];saveOpen()}}};
+  if(c)$('#cX').onclick=()=>{$('#cX').textContent=n?`למחוק גם ${n} משימות?`:'בטוח?';$('#cX').onclick=async()=>{close();
+    for(const x of tasks.filter(x=>x.cat===c.id))await w(()=>T(x.id).delete());w(()=>C(c.id).delete())}};
+}
+const addTask=(cat,title,owner='')=>w(()=>db.collection('tasks').add({cat,title,owner,due:'',done:false,doneBy:'',ord:nextOrd(tasks.filter(x=>x.cat===cat)),at:Date.now()}));
+
+async function addBonus(i){
+  const[,cn,title,,owner]=BONUS[i];if(has(title))return;
+  let c=cats.find(k=>k.name===cn);
+  if(!c){const r=await w(()=>db.collection('cats').add({name:cn,kind:'',ord:nextOrd(cats)}));if(!r)return;c={id:r.id}}
+  await addTask(c.id,title,owner);
+  if(!(open||[]).includes(c.id)){open=[...(open||[]),c.id];saveOpen()}
+  toast('נכנס למסלול: '+cn);
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(_){}render();scrollTo({top:0});return}
+  if(b.dataset.me){me=b.dataset.me;try{localStorage.setItem('yafa-me',me)}catch(_){}toast(`היי ${WHO[me]}! בהצלחה במירוץ`);render();return}
+  if(b.dataset.f){filt=b.dataset.f;if(filt==='mine'&&!me){filt='all';needMe()}
+    if(filt!=='all'){open=[...new Set([...(open||[]),...cats.map(c=>c.id)])]}render();return}
+  if(b.dataset.bonus!=null){b.disabled=true;await addBonus(+b.dataset.bonus);return}
+  const act=b.dataset.act;if(!act)return;
+  if(act==='newcat')return editCat(null);
+  const ce=b.closest('[data-cat]');
+  if(act==='toggle'){const id=ce.dataset.cat;open=open||[];open=open.includes(id)?open.filter(k=>k!==id):[...open,id];saveOpen();ce.classList.toggle('open');b.setAttribute('aria-expanded',open.includes(id));return}
+  if(act==='cat')return editCat(cats.find(c=>c.id===ce.dataset.cat));
+  if(act==='delnote'){const id=b.closest('[data-note]').dataset.note;if(b.dataset.sure)w(()=>db.collection('notes').doc(id).delete());else{b.dataset.sure=1;b.textContent='בטוח? לחצו שוב'}return}
+  const li=b.closest('[data-id]');if(!li)return;const x=tasks.find(t=>t.id===li.dataset.id);if(!x)return;
+  if(act==='edit')return editTask(x);
+  if(act==='own'){w(()=>T(x.id).update({owner:CYCLE[(CYCLE.indexOf(x.owner||'')+1)%4]}));return}
+  if(act==='done'){
+    if(!x.done){if(!needMe())return;confetti(b);
+      const left=tasks.filter(t=>!t.done).length-1;
+      toast(left?`כל הכבוד ${WHO[me]}! עוד ${left} עד יפה`:'זהו! הכל סגור – יפה, אנחנו מוכנים!');
+      w(()=>T(x.id).update({done:true,doneBy:me,doneAt:Date.now()}))}
+    else w(()=>T(x.id).update({done:false,doneBy:''}))}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-add]');if(!f)return;e.preventDefault();
+  const i=f.querySelector('input'),v=i.value.trim();if(!v)return;i.value='';addTask(f.dataset.add,v)});
+$('#noteAdd').onclick=()=>{const text=$('#noteTxt').value.trim();if(!text||!needMe())return;
+  w(async()=>{await db.collection('notes').add({text,by:me,at:Date.now()});$('#noteTxt').value='';toast('המכתב נשמר')})};
+
+render();
+const SEED={"cats": {"c1": {"name": "הכנות ללידה", "kind": "", "ord": 1}, "c2": {"name": "קניות ציוד", "kind": "", "ord": 2}, "c3": {"name": "משימות והשלמות", "kind": "", "ord": 3}, "c4": {"name": "החדר של יפה", "kind": "", "ord": 4}, "c5": {"name": "החדר שלנו", "kind": "", "ord": 5}, "c6": {"name": "תיק לידה – שקד", "kind": "bag", "ord": 6}, "c7": {"name": "תיק של יפה", "kind": "bag", "ord": 7}, "c8": {"name": "תיק שהייה זוגי", "kind": "bag", "ord": 8}}, "tasks": {"t01": {"cat": "c1", "title": "להחליט מה עושים עם דולה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900001}, "t02": {"cat": "c1", "title": "לדאוג לקשר עם מנהלת מחלקת יולדות באסף הרופא", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900002}, "t03": {"cat": "c1", "title": "לוודא שאריה מדבר עם חבר שלו שמנהל מחלקה שם", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900003}, "t04": {"cat": "c1", "title": "הכנת תיק לידה לשקדי", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900004}, "t05": {"cat": "c1", "title": "הכנת תיק ליפה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900005}, "t06": {"cat": "c1", "title": "הכנת תיק שהייה לשקדי ובועז", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900006}, "t07": {"cat": "c2", "title": "סטריליזטור", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900007}, "t08": {"cat": "c2", "title": "מוצצים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900008}, "t09": {"cat": "c2", "title": "טיטולים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900009}, "t10": {"cat": "c2", "title": "טטרות", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900010}, "t11": {"cat": "c2", "title": "משחת החתלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900011}, "t12": {"cat": "c2", "title": "קרם גוף", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900012}, "t13": {"cat": "c2", "title": "שמפו תינוקות", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 7, "at": 1795893900013}, "t14": {"cat": "c3", "title": "להביא מיטה מתחברת מרוני ואורי", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900014}, "t15": {"cat": "c3", "title": "להביא אמבטיה מתמיר והדר", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900015}, "t16": {"cat": "c3", "title": "החלפת צבע עגלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900016}, "t17": {"cat": "c4", "title": "מראה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900017}, "t18": {"cat": "c4", "title": "החלפת אהיל", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900018}, "t19": {"cat": "c4", "title": "שטיח", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900019}, "t20": {"cat": "c4", "title": "ארגון שידת החתלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900020}, "t21": {"cat": "c4", "title": "מתלה מעילים ובגדים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900021}, "t22": {"cat": "c4", "title": "תמונה או ציור קיר", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900022}, "t23": {"cat": "c5", "title": "החלפת אהיל?", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900023}, "t24": {"cat": "c5", "title": "משהו על הקיר", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900024}, "t25": {"cat": "c5", "title": "ניקוי שטיח", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900025}, "t26": {"cat": "c5", "title": "ארגון מדף חלון לממ״ד", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900026}, "t27": {"cat": "c5", "title": "תאורת לילה עדינה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900027}, "t28": {"cat": "c6", "title": "ת.ז שקד ובועז", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900028}, "t29": {"cat": "c6", "title": "פיג׳מה לשקד", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900029}, "t30": {"cat": "c6", "title": "תיק רחצה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900030}, "t31": {"cat": "c7", "title": "טיטולים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900031}, "t32": {"cat": "c7", "title": "טטרה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900032}, "t33": {"cat": "c7", "title": "משחת החתלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900033}, "t34": {"cat": "c8", "title": "שמפו וסבון", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900034}, "t35": {"cat": "c8", "title": "תחתונים וגרביים לשקדי", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900035}, "t36": {"cat": "c8", "title": "תחתונים לבועז", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900036}, "t37": {"cat": "c8", "title": "בגדים להחלפה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900037}, "t38": {"cat": "c8", "title": "מטענים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900038}, "t39": {"cat": "c8", "title": "אייפד", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900039}}};
+const fb=firebase.initializeApp(FIREBASE_CONFIG),fs=firebase.firestore();
+try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+let unsubs=[];
+function start(code){
+  db=fs.collection('races').doc(code);
+  unsubs.forEach(u=>u());unsubs=[];
+  const timer=setTimeout(()=>{$('#status').textContent='הנתונים עוד לא הגיעו – אולי אין אינטרנט כרגע.'},10000);
+  let seeded=false;
+  const sub=(name,set)=>unsubs.push(db.collection(name).onSnapshot(s=>{
+      set(s.docs.map(d=>({id:d.id,...d.data()})));
+      if(!s.metadata.fromCache){clearTimeout(timer);$('#status').textContent='';$('#gate').hidden=true;try{localStorage.setItem('yafa-code',code)}catch(e){}
+        if(name==='cats'&&s.empty&&!seeded){seeded=true;seed()}}
+      render()},
+    er=>{clearTimeout(timer);
+      if(er.code==='permission-denied'){try{localStorage.removeItem('yafa-code')}catch(e){}db=null;$('#gate').hidden=false;$('#gateErr').textContent='הקוד לא נכון, נסו שוב'}
+      else $('#status').textContent='החיבור לנתונים נקטע. סגרו ופתחו את האפליקציה.'}));
+  sub('cats',v=>cats=v);sub('tasks',v=>tasks=v);sub('notes',v=>notes=v);
+}
+async function seed(){const b=fs.batch();
+  for(const[k,v]of Object.entries(SEED.cats))b.set(db.collection('cats').doc(k),v);
+  for(const[k,v]of Object.entries(SEED.tasks))b.set(db.collection('tasks').doc(k),v);
+  try{await b.commit()}catch(e){}}
+$('#gateForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gateCode').value.trim();if(!c)return;$('#gateErr').textContent='בודקים…';start(c)});
+let saved='';try{saved=localStorage.getItem('yafa-code')||''}catch(e){}
+if(saved)start(saved);else $('#gate').hidden=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
