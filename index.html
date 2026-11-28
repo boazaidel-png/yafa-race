@@ -114,6 +114,23 @@ textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px
 .tabs button{border:0;background:none;border-radius:14px;padding:6px 2px;min-height:56px;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mute)}
 .tabs button svg{width:24px;height:24px}
 .tabs button.on{background:var(--band);color:var(--ink);font-weight:500}
+.hi{flex:none;background:var(--card);border-radius:999px;padding:7px 14px;font-size:15px;font-weight:500}
+.pri{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:1px}
+.p1{background:var(--acc)}.p2{background:var(--berry)}.p3{background:var(--line);outline:1.5px solid var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:40px;font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wk{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:12px;border:2px solid var(--line)}
+.wk.now{border-color:var(--acc)}
+.wk.late{border-color:var(--acc);background:light-dark(#fff0ea,#2f1a1a)}
+.wk h3{font-size:18px;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wk h3 small{font-family:Rubik;font-weight:400;font-size:14px;color:var(--mute)}
+.wk .t{border-top:1px solid var(--line)}
+.badge{background:var(--acc);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-family:Rubik;font-weight:500;margin-inline-start:6px;vertical-align:2px}
+.qw{display:flex;gap:4px;flex-wrap:wrap;padding:0 0 8px 40px}
+.qw button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:13px;min-height:30px;color:var(--mute)}
+.bc .x{flex:none;border:0;background:none;color:var(--mute);width:36px;height:36px;border-radius:10px;font-size:20px}
+.foot{text-align:center;margin-top:26px}
 .gate{position:fixed;inset:0;z-index:40;background:var(--band);display:grid;place-items:center;padding:24px}.gate[hidden]{display:none}.gate .box{width:min(400px,100%);display:grid;gap:14px;text-align:center}.gate input{border:2px solid var(--line);border-radius:14px;padding:12px;font-size:18px;text-align:center;background:var(--card);direction:ltr}.gate .err{color:var(--acc);min-height:1.4em}
 .modal{position:fixed;inset:0;background:#0007;display:none;align-items:end;justify-content:center;z-index:20}
 .modal.on{display:flex}
@@ -130,7 +147,7 @@ textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><h1>המירוץ ליפה</h1><div class="seg" role="group" aria-label="מי משתמש עכשיו"><button data-me="boaz">בועז</button><button data-me="shaked">שקד</button></div></div>
+  <div class="top"><h1>המירוץ ליפה</h1><span class="hi" id="hi"></span></div>
   <div class="count"><span class="big" id="days">–</span><span class="cl"><b id="dlabel">ימים לקו הסיום</b> · <span id="week"></span></span></div>
   <div class="track" aria-label="מסלול המירוץ">
     <div class="lane"><span class="lbl">משימות</span><div class="rail"></div><div class="fill" id="fT" style="background:var(--acc)"></div><div class="tok" id="kT" style="background:var(--acc)"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 11h13a6 6 0 0 1-6 6H8a4 4 0 0 1-4-4z" fill="#fff"/><path d="M17 11V5a6 6 0 0 1 5 6z" fill="#fff" opacity=".8"/><circle cx="8" cy="21" r="2.4" fill="#fff"/><circle cx="16" cy="21" r="2.4" fill="#fff"/></svg></div><div class="flag"></div></div>
@@ -160,6 +177,7 @@ textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px
     <div class="notes" id="notes"></div>
   </section>
   <div class="status" id="status"></div>
+  <div class="foot"><button class="lnk" data-act="logout">יציאה מהמכשיר הזה</button></div>
 </div></main>
 
 <nav class="tabs"><div class="in">
@@ -169,11 +187,12 @@ textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px
   <button data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>מכתבים</button>
 </div></nav>
 
-<div class="gate" id="gate" hidden><form class="box" id="gateForm"><h1>המירוץ ליפה</h1><p class="intro">כאן נכנסים רק שקד ובועז. הכניסו את קוד המשפחה פעם אחת.</p><input id="gateCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="קוד המשפחה" aria-label="קוד המשפחה"><button class="btn">כניסה</button><div class="err" id="gateErr"></div></form></div>
+<div class="gate" id="gate" hidden><form class="box" id="gateForm"><h1>המירוץ ליפה</h1><p class="intro">כאן נכנסים רק שקד ובועז. מקלידים את הקוד האישי פעם אחת, ומאז הטלפון זוכר מי אתם.</p><input id="gateCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="הקוד האישי" aria-label="הקוד האישי"><button class="btn">כניסה</button><div class="err" id="gateErr"></div></form></div>
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
@@ -181,6 +200,13 @@ textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px
 const DUE=new Date(2026,11,28),START=new Date(2026,10,28),DAY=864e5;
 const WHO={boaz:'בועז',shaked:'שקד',both:'ביחד'};
 const CYCLE=['','boaz','shaked','both'];
+const PATH='races/sFW5gFStPmdD04LngckP';
+const WEEKS=[36,37,38,39,40];
+const PRI={1:'דחוף',2:'חשוב',3:'כשיהיה זמן'};
+const wStart=w=>new Date(DUE.getTime()-(40-w)*7*DAY);
+const wLabel=w=>{const a=wStart(w),b=new Date(a.getTime()+6*DAY);return a.getDate()+'/'+(a.getMonth()+1)+'–'+b.getDate()+'/'+(b.getMonth()+1)};
+const curWeek=()=>Math.floor((280-Math.round((DUE-today())/DAY))/7);
+const prio=x=>x.pri||2.5;
 const SIZE={35:'מלון דבש',36:'חסה רומית',37:'כרוב',38:'כרישה',39:'אבטיח קטן',40:'דלעת קטנה',41:'דלעת',42:'דלעת גדולה'};
 // [theme, target category, title, tip, owner]
 const BONUS=[
@@ -229,8 +255,8 @@ const BONUS=[
 const THEMES=[...new Set(BONUS.map(b=>b[0]))];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,cats=[],tasks=[],notes=[],tab='track',filt='all',me='',open=null;
-try{me=localStorage.getItem('yafa-me')||'';open=JSON.parse(localStorage.getItem('yafa-open')||'null')}catch(e){}
+let db=null,cats=[],tasks=[],notes=[],hidden=[],tab='track',filt='all',me='',open=null;
+try{open=JSON.parse(localStorage.getItem('yafa-open')||'null')}catch(e){}
 try{const h=location.hash.slice(1);if(['track','plan','bonus','notes'].includes(h))tab=h}catch(e){}
 const saveOpen=()=>{open=open||[];try{localStorage.setItem('yafa-open',JSON.stringify(open))}catch(e){}};
 
@@ -239,6 +265,7 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const fmt=s=>{if(!s)return'';const[y,m,d]=s.split('-');return +d+'/'+ +m};
 const sorted=a=>[...a].sort((x,y)=>(x.ord??0)-(y.ord??0)||String(x.id).localeCompare(y.id));
 const has=title=>tasks.some(x=>x.title===title);
+const gone=title=>hidden.includes(title);
 
 function header(){
   const t=today(),left=Math.max(0,Math.round((DUE-t)/DAY)),g=280-left,w=Math.floor(g/7),dd=g%7;
@@ -260,27 +287,28 @@ function header(){
   const pts={boaz:0,shaked:0};
   tasks.forEach(x=>{if(x.done&&pts[x.doneBy]!=null)pts[x.doneBy]++});
   $('#score').innerHTML=['boaz','shaked'].map(k=>`<div class="sc${me===k?' me':''}"><span>${WHO[k]} סגר${k==='shaked'?'ה':''}</span><b style="color:var(--${k})">${pts[k]}</b></div>`).join('')+`<div class="sc"><span>נשארו</span><b>${tot-dn}</b></div>`;
-  document.querySelectorAll('[data-me]').forEach(b=>b.classList.toggle('on',b.dataset.me===me));
-  const pool=BONUS.map((b,i)=>i).filter(i=>!has(BONUS[i][2]));
+  $('#hi').textContent=me?'היי '+WHO[me]:'';
+  const pool=BONUS.map((b,i)=>i).filter(i=>!has(BONUS[i][2])&&!gone(BONUS[i][2]));
   const d=$('#daily');
   if(pool.length&&db){const i=pool[Math.floor(t/DAY)%pool.length];d.hidden=false;
     d.innerHTML=`<div class="tx"><small>תחנת בונוס של היום</small><b>${esc(BONUS[i][2])}</b></div><button class="btn sm" data-bonus="${i}">+ למסלול</button>`}
   else d.hidden=true;
 }
 
-function row(x,showCat){
-  const late=!x.done&&x.due&&x.due<ymd(today());
+function row(x,showCat,quick){
+  const cw=curWeek(),late=!x.done&&x.week&&x.week<cw;
   const cat=showCat?cats.find(c=>c.id===x.cat):null;
-  const sub=[x.due?(late?'באיחור · ':'עד ')+fmt(x.due):'',cat?cat.name:''].filter(Boolean).join(' · ');
+  const sub=[x.week?(late?'באיחור · ':'')+'שבוע '+x.week:'',x.pri?PRI[x.pri]:'',cat?cat.name:''].filter(Boolean).join(' · ');
   return `<li class="t${x.done?' dn':''}" data-id="${esc(x.id)}">
    <button class="ck" data-act="done" aria-label="${x.done?'ביטול סימון':'סימון כבוצע'}">${x.done?'✓':''}</button>
-   <button class="tt" data-act="edit"><b>${esc(x.title)}</b>${sub?`<small class="${late?'late':''}">${esc(sub)}</small>`:''}</button>
-   <button class="own ${esc(x.owner||'')}" data-act="own" aria-label="מי אחראי">${x.owner?WHO[x.owner]||'':'מי?'}</button></li>`;
+   <button class="tt" data-act="edit"><b>${x.pri?`<i class="pri p${x.pri}" aria-hidden="true"></i>`:''}${esc(x.title)}</b>${sub?`<small class="${late?'late':''}">${esc(sub)}</small>`:''}</button>
+   <button class="own ${esc(x.owner||'')}" data-act="own" aria-label="מי אחראי">${x.owner?WHO[x.owner]||'':'מי?'}</button></li>`
+   +(quick?`<li class="qw" data-id="${esc(x.id)}">${WEEKS.filter(w=>w>=cw).map(w=>`<button data-act="setw" data-w="${w}">שבוע ${w}</button>`).join('')}</li>`:'');
 }
 
 function acc(c,pass){
   const all=tasks.filter(x=>x.cat===c.id),dn=all.filter(x=>x.done).length;
-  const list=sorted(all).sort((a,b)=>(a.done?1:0)-(b.done?1:0)).filter(pass);
+  const list=sorted(all).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||prio(a)-prio(b)).filter(pass);
   const isOpen=(open||[]).includes(c.id);
   return `<div class="acc${isOpen?' open':''}${all.length&&dn===all.length?' full':''}" data-cat="${esc(c.id)}">
    <button class="ah" data-act="toggle" aria-expanded="${isOpen}"><h3>${esc(c.name)}</h3><span class="n">${dn}/${all.length}</span>
@@ -293,8 +321,8 @@ function acc(c,pass){
 
 function renderTrack(){
   if(open===null&&cats.length){open=sorted(cats).slice(0,1).map(c=>c.id);saveOpen()}
-  $('#filters').innerHTML=[['all','הכל'],['open','פתוחות'],['mine','שלי'],['nobody','בלי אחראי']].map(([k,l])=>`<button class="pill${filt===k?' on':''}" data-f="${k}">${l}</button>`).join('');
-  const pass=x=>filt==='all'||(filt==='open'&&!x.done)||(filt==='mine'&&(x.owner===me||x.owner==='both'))||(filt==='nobody'&&!x.owner&&!x.done);
+  $('#filters').innerHTML=[['all','הכל'],['open','פתוחות'],['week','השבוע'],['mine','שלי'],['nobody','בלי אחראי']].map(([k,l])=>`<button class="pill${filt===k?' on':''}" data-f="${k}">${l}</button>`).join('');
+  const pass=x=>filt==='all'||(filt==='open'&&!x.done)||(filt==='week'&&!x.done&&x.week&&x.week<=curWeek())||(filt==='mine'&&(x.owner===me||x.owner==='both'))||(filt==='nobody'&&!x.owner&&!x.done);
   const sec=(title,list)=>{if(!list.length)return'';const ids=new Set(list.map(c=>c.id)),a=tasks.filter(x=>ids.has(x.cat));
     return `<div class="sh"><h2>${title}</h2><span>${a.filter(x=>x.done).length}/${a.length}</span></div>`+list.map(c=>acc(c,pass)).join('')};
   const s=sorted(cats);
@@ -302,19 +330,28 @@ function renderTrack(){
 }
 
 function renderPlan(){
-  const t=ymd(today()),wk=ymd(new Date(today().getTime()+7*DAY));
-  const ids=new Set(cats.filter(c=>c.kind!=='bag').map(c=>c.id));
-  const openT=tasks.filter(x=>!x.done&&ids.has(x.cat)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
-  const g=[['באיחור',x=>x.due&&x.due<t],['השבוע',x=>x.due&&x.due>=t&&x.due<=wk],['בהמשך',x=>x.due&&x.due>wk],['עוד לא נקבע מתי',x=>!x.due]];
-  $('#plan').innerHTML='<p class="intro" style="margin-top:4px">כל המשימות הפתוחות לפי תאריך. לוחצים על משימה כדי לקבוע לה תאריך ואחראי.</p>'+(g.map(([n,f])=>{const l=openT.filter(f);return l.length?`<div class="grp"><h3>${n} · ${l.length}</h3><ul>${l.map(x=>row(x,1)).join('')}</ul></div>`:''}).join('')||'<p class="empty">אין משימות פתוחות. איזה צוות!</p>');
+  const cw=curWeek(),ids=new Set(cats.filter(c=>c.kind!=='bag').map(c=>c.id));
+  const all=tasks.filter(x=>ids.has(x.cat)),by=(a,b)=>prio(a)-prio(b);
+  const late=all.filter(x=>!x.done&&x.week&&x.week<cw).sort(by);
+  let h='<p class="intro" style="margin-top:4px">כל שבוע והמשימות שלו, הדחופות למעלה. לוחצים על משימה כדי לשנות שבוע, דחיפות ואחראי.</p>';
+  if(late.length)h+=`<div class="wk late"><h3>באיחור<small>${late.length} משימות</small></h3><ul>${late.map(x=>row(x,1)).join('')}</ul></div>`;
+  for(const w of WEEKS){if(w<cw)continue;
+    const l=all.filter(x=>x.week===w),o=l.filter(x=>!x.done).sort(by),d=l.length-o.length;
+    h+=`<div class="wk${w===cw?' now':''}"><h3><span>שבוע ${w}${w===cw?'<span class="badge">עכשיו</span>':''}${w===40?' · קו הסיום':''}</span><small>${wLabel(w)}${l.length?` · ${d}/${l.length} בוצעו`:''}</small></h3>
+     <ul>${o.map(x=>row(x,1)).join('')||`<li class="empty">${l.length?'הכל בוצע בשבוע הזה 👏':'עוד לא שובצו משימות'}</li>`}</ul></div>`}
+  const un=all.filter(x=>!x.done&&!x.week).sort(by);
+  if(un.length)h+=`<div class="sh"><h2>עוד לא שובץ</h2><span>${un.length}</span></div><p class="intro">בוחרים שבוע ישר מכאן:</p><ul class="wk">${un.map(x=>row(x,1,1)).join('')}</ul>`;
+  $('#plan').innerHTML=h;
 }
 
 function renderBonus(){
   const n=BONUS.filter(b=>has(b[2])).length;
-  $('#bcount').textContent=`${n} מתוך ${BONUS.length} במסלול`;
-  $('#bonus').innerHTML=THEMES.map(th=>`<div class="grp"><h3>${esc(th)}</h3><div class="bonus">${BONUS.map((b,i)=>b[0]!==th?'':(has(b[2])
+  $('#bcount').textContent=`${n} במסלול`;
+  $('#bonus').innerHTML=THEMES.map(th=>{const items=BONUS.map((b,i)=>[b,i]).filter(([b])=>b[0]===th&&!gone(b[2]));
+    return items.length?`<div class="grp"><h3>${esc(th)}</h3><div class="bonus">${items.map(([b,i])=>has(b[2])
     ?`<div class="bc added"><div class="tx"><b>${esc(b[2])}</b><small>כבר במסלול</small></div></div>`
-    :`<div class="bc"><div class="tx"><b>${esc(b[2])}</b>${b[3]?`<small>${esc(b[3])}</small>`:''}</div><button class="btn sm" data-bonus="${i}" aria-label="הוספה למסלול">+</button></div>`)).join('')}</div></div>`).join('');
+    :`<div class="bc"><button class="x" data-hide="${i}" aria-label="הסרת ההצעה">×</button><div class="tx"><b>${esc(b[2])}</b>${b[3]?`<small>${esc(b[3])}</small>`:''}</div><button class="btn sm" data-bonus="${i}" aria-label="הוספה למסלול">+</button></div>`).join('')}</div></div>`:''}).join('')
+   +(hidden.length?`<div class="foot"><button class="lnk" data-act="unhide">להחזיר ${hidden.length} הצעות שהוסרו</button></div>`:'');
 }
 
 function renderNotes(){
@@ -343,13 +380,18 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.data
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 function editTask(x){
+  let wk=x.week||0,pr=x.pri||0;
+  const chips=(name,opts,cur)=>`<div class="chips" data-g="${name}">${opts.map(([v,l])=>`<button type="button" class="chip${v===cur?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
   modal(`<h3 class="fred" style="font-size:22px">עריכת משימה</h3>
    <label>מה צריך לעשות<input id="eT" value="${esc(x.title)}"></label>
+   <label>באיזה שבוע</label>${chips('w',[...WEEKS.map(w=>[w,String(w)]),[0,'בלי']],wk)}
+   <label>כמה דחוף</label>${chips('p',[[1,'דחוף'],[2,'חשוב'],[3,'כשיהיה זמן'],[0,'בלי']],pr)}
    <label>מי אחראי<select id="eO">${CYCLE.map(k=>`<option value="${k}"${(x.owner||'')===k?' selected':''}>${k?WHO[k]:'עוד לא החלטנו'}</option>`).join('')}</select></label>
-   <label>עד מתי<input id="eD" type="date" value="${esc(x.due||'')}" min="2026-11-01" max="2027-03-31"></label>
    <label>קטגוריה<select id="eC">${sorted(cats).map(c=>`<option value="${esc(c.id)}"${c.id===x.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
    <div class="row"><button class="btn" id="eS">שמירה</button><button class="btn alt" data-x="close">ביטול</button><button class="btn warn" id="eX" style="margin-inline-start:auto">מחיקה</button></div>`);
-  $('#eS').onclick=()=>{const title=$('#eT').value.trim();if(!title)return;close();w(()=>T(x.id).update({title,owner:$('#eO').value,due:$('#eD').value,cat:$('#eC').value}))};
+  $('#mbox').querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+    g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));if(g.dataset.g==='w')wk=+b.dataset.v;else pr=+b.dataset.v}));
+  $('#eS').onclick=()=>{const title=$('#eT').value.trim();if(!title)return;close();w(()=>T(x.id).update({title,owner:$('#eO').value,week:wk,pri:pr,cat:$('#eC').value}))};
   $('#eX').onclick=()=>{$('#eX').textContent='בטוח? לחצו שוב';$('#eX').onclick=()=>{close();w(()=>T(x.id).delete())}};
 }
 function editCat(c){
@@ -364,7 +406,7 @@ function editCat(c){
   if(c)$('#cX').onclick=()=>{$('#cX').textContent=n?`למחוק גם ${n} משימות?`:'בטוח?';$('#cX').onclick=async()=>{close();
     for(const x of tasks.filter(x=>x.cat===c.id))await w(()=>T(x.id).delete());w(()=>C(c.id).delete())}};
 }
-const addTask=(cat,title,owner='')=>w(()=>db.collection('tasks').add({cat,title,owner,due:'',done:false,doneBy:'',ord:nextOrd(tasks.filter(x=>x.cat===cat)),at:Date.now()}));
+const addTask=(cat,title,owner='')=>w(()=>db.collection('tasks').add({cat,title,owner,week:0,pri:0,done:false,doneBy:'',ord:nextOrd(tasks.filter(x=>x.cat===cat)),at:Date.now()}));
 
 async function addBonus(i){
   const[,cn,title,,owner]=BONUS[i];if(has(title))return;
@@ -378,18 +420,21 @@ async function addBonus(i){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(_){}render();scrollTo({top:0});return}
-  if(b.dataset.me){me=b.dataset.me;try{localStorage.setItem('yafa-me',me)}catch(_){}toast(`היי ${WHO[me]}! בהצלחה במירוץ`);render();return}
   if(b.dataset.f){filt=b.dataset.f;if(filt==='mine'&&!me){filt='all';needMe()}
     if(filt!=='all'){open=[...new Set([...(open||[]),...cats.map(c=>c.id)])]}render();return}
+  if(b.dataset.hide!=null){const t=BONUS[+b.dataset.hide][2];w(()=>db.collection('meta').doc('prefs').set({hidden:firebase.firestore.FieldValue.arrayUnion(t)},{merge:true}));toast('ההצעה הוסרה');return}
   if(b.dataset.bonus!=null){b.disabled=true;await addBonus(+b.dataset.bonus);return}
   const act=b.dataset.act;if(!act)return;
   if(act==='newcat')return editCat(null);
+  if(act==='unhide'){w(()=>db.collection('meta').doc('prefs').set({hidden:[]},{merge:true}));return}
+  if(act==='logout'){if(b.dataset.sure){firebase.auth().signOut().then(()=>location.reload())}else{b.dataset.sure=1;b.textContent='בטוח? לחצו שוב'}return}
   const ce=b.closest('[data-cat]');
   if(act==='toggle'){const id=ce.dataset.cat;open=open||[];open=open.includes(id)?open.filter(k=>k!==id):[...open,id];saveOpen();ce.classList.toggle('open');b.setAttribute('aria-expanded',open.includes(id));return}
   if(act==='cat')return editCat(cats.find(c=>c.id===ce.dataset.cat));
   if(act==='delnote'){const id=b.closest('[data-note]').dataset.note;if(b.dataset.sure)w(()=>db.collection('notes').doc(id).delete());else{b.dataset.sure=1;b.textContent='בטוח? לחצו שוב'}return}
   const li=b.closest('[data-id]');if(!li)return;const x=tasks.find(t=>t.id===li.dataset.id);if(!x)return;
   if(act==='edit')return editTask(x);
+  if(act==='setw'){w(()=>T(x.id).update({week:+b.dataset.w}));toast('שובץ לשבוע '+b.dataset.w);return}
   if(act==='own'){w(()=>T(x.id).update({owner:CYCLE[(CYCLE.indexOf(x.owner||'')+1)%4]}));return}
   if(act==='done'){
     if(!x.done){if(!needMe())return;confetti(b);
@@ -405,31 +450,43 @@ $('#noteAdd').onclick=()=>{const text=$('#noteTxt').value.trim();if(!text||!need
 
 render();
 const SEED={"cats": {"c1": {"name": "הכנות ללידה", "kind": "", "ord": 1}, "c2": {"name": "קניות ציוד", "kind": "", "ord": 2}, "c3": {"name": "משימות והשלמות", "kind": "", "ord": 3}, "c4": {"name": "החדר של יפה", "kind": "", "ord": 4}, "c5": {"name": "החדר שלנו", "kind": "", "ord": 5}, "c6": {"name": "תיק לידה – שקד", "kind": "bag", "ord": 6}, "c7": {"name": "תיק של יפה", "kind": "bag", "ord": 7}, "c8": {"name": "תיק שהייה זוגי", "kind": "bag", "ord": 8}}, "tasks": {"t01": {"cat": "c1", "title": "להחליט מה עושים עם דולה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900001}, "t02": {"cat": "c1", "title": "לדאוג לקשר עם מנהלת מחלקת יולדות באסף הרופא", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900002}, "t03": {"cat": "c1", "title": "לוודא שאריה מדבר עם חבר שלו שמנהל מחלקה שם", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900003}, "t04": {"cat": "c1", "title": "הכנת תיק לידה לשקדי", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900004}, "t05": {"cat": "c1", "title": "הכנת תיק ליפה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900005}, "t06": {"cat": "c1", "title": "הכנת תיק שהייה לשקדי ובועז", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900006}, "t07": {"cat": "c2", "title": "סטריליזטור", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900007}, "t08": {"cat": "c2", "title": "מוצצים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900008}, "t09": {"cat": "c2", "title": "טיטולים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900009}, "t10": {"cat": "c2", "title": "טטרות", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900010}, "t11": {"cat": "c2", "title": "משחת החתלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900011}, "t12": {"cat": "c2", "title": "קרם גוף", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900012}, "t13": {"cat": "c2", "title": "שמפו תינוקות", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 7, "at": 1795893900013}, "t14": {"cat": "c3", "title": "להביא מיטה מתחברת מרוני ואורי", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900014}, "t15": {"cat": "c3", "title": "להביא אמבטיה מתמיר והדר", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900015}, "t16": {"cat": "c3", "title": "החלפת צבע עגלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900016}, "t17": {"cat": "c4", "title": "מראה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900017}, "t18": {"cat": "c4", "title": "החלפת אהיל", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900018}, "t19": {"cat": "c4", "title": "שטיח", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900019}, "t20": {"cat": "c4", "title": "ארגון שידת החתלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900020}, "t21": {"cat": "c4", "title": "מתלה מעילים ובגדים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900021}, "t22": {"cat": "c4", "title": "תמונה או ציור קיר", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900022}, "t23": {"cat": "c5", "title": "החלפת אהיל?", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900023}, "t24": {"cat": "c5", "title": "משהו על הקיר", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900024}, "t25": {"cat": "c5", "title": "ניקוי שטיח", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900025}, "t26": {"cat": "c5", "title": "ארגון מדף חלון לממ״ד", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900026}, "t27": {"cat": "c5", "title": "תאורת לילה עדינה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900027}, "t28": {"cat": "c6", "title": "ת.ז שקד ובועז", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900028}, "t29": {"cat": "c6", "title": "פיג׳מה לשקד", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900029}, "t30": {"cat": "c6", "title": "תיק רחצה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900030}, "t31": {"cat": "c7", "title": "טיטולים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900031}, "t32": {"cat": "c7", "title": "טטרה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900032}, "t33": {"cat": "c7", "title": "משחת החתלה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900033}, "t34": {"cat": "c8", "title": "שמפו וסבון", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 1, "at": 1795893900034}, "t35": {"cat": "c8", "title": "תחתונים וגרביים לשקדי", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 2, "at": 1795893900035}, "t36": {"cat": "c8", "title": "תחתונים לבועז", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 3, "at": 1795893900036}, "t37": {"cat": "c8", "title": "בגדים להחלפה", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 4, "at": 1795893900037}, "t38": {"cat": "c8", "title": "מטענים", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 5, "at": 1795893900038}, "t39": {"cat": "c8", "title": "אייפד", "owner": "", "due": "", "done": false, "doneBy": "", "ord": 6, "at": 1795893900039}}};
-const fb=firebase.initializeApp(FIREBASE_CONFIG),fs=firebase.firestore();
+const fb=firebase.initializeApp(FIREBASE_CONFIG),fs=firebase.firestore(),auth=firebase.auth();
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-let unsubs=[];
-function start(code){
-  db=fs.collection('races').doc(code);
-  unsubs.forEach(u=>u());unsubs=[];
+let unsubs=[],started=false;
+function start(){
+  if(started)return;started=true;
+  db=fs.doc(PATH);
   const timer=setTimeout(()=>{$('#status').textContent='הנתונים עוד לא הגיעו – אולי אין אינטרנט כרגע.'},10000);
   let seeded=false;
-  const sub=(name,set)=>unsubs.push(db.collection(name).onSnapshot(s=>{
-      set(s.docs.map(d=>({id:d.id,...d.data()})));
-      if(!s.metadata.fromCache){clearTimeout(timer);$('#status').textContent='';$('#gate').hidden=true;try{localStorage.setItem('yafa-code',code)}catch(e){}
-        if(name==='cats'&&s.empty&&!seeded){seeded=true;seed()}}
+  const sub=(ref,set,name)=>unsubs.push(ref.onSnapshot(s=>{set(s);
+      if(!s.metadata.fromCache){clearTimeout(timer);$('#status').textContent='';if(name==='cats'&&s.empty&&!seeded){seeded=true;seed()}}
       render()},
-    er=>{clearTimeout(timer);
-      if(er.code==='permission-denied'){try{localStorage.removeItem('yafa-code')}catch(e){}db=null;$('#gate').hidden=false;$('#gateErr').textContent='הקוד לא נכון, נסו שוב'}
-      else $('#status').textContent='החיבור לנתונים נקטע. סגרו ופתחו את האפליקציה.'}));
-  sub('cats',v=>cats=v);sub('tasks',v=>tasks=v);sub('notes',v=>notes=v);
+    er=>{clearTimeout(timer);$('#status').textContent=er.code==='permission-denied'?'אין הרשאה לנתונים. נסו לצאת ולהיכנס שוב עם הקוד.':'החיבור לנתונים נקטע. סגרו ופתחו את האפליקציה.'}));
+  const docs=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  sub(db.collection('cats'),s=>cats=docs(s),'cats');sub(db.collection('tasks'),s=>tasks=docs(s));sub(db.collection('notes'),s=>notes=docs(s));
+  sub(db.collection('meta').doc('prefs'),s=>hidden=(s.exists&&s.data().hidden)||[]);
 }
 async function seed(){const b=fs.batch();
   for(const[k,v]of Object.entries(SEED.cats))b.set(db.collection('cats').doc(k),v);
   for(const[k,v]of Object.entries(SEED.tasks))b.set(db.collection('tasks').doc(k),v);
   try{await b.commit()}catch(e){}}
-$('#gateForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gateCode').value.trim();if(!c)return;$('#gateErr').textContent='בודקים…';start(c)});
-let saved='';try{saved=localStorage.getItem('yafa-code')||''}catch(e){}
-if(saved)start(saved);else $('#gate').hidden=false;
+async function whoAmI(u){
+  try{const d=await fs.collection('members').doc(u.uid).get();return d.exists?d.data().who:''}catch(e){
+    try{return localStorage.getItem('yafa-who')||''}catch(_){return''}}}
+auth.onAuthStateChanged(async u=>{
+  if(!u){try{await auth.signInAnonymously()}catch(e){$('#gate').hidden=false;$('#gateErr').textContent='אין חיבור לאינטרנט כרגע'}return}
+  const who=await whoAmI(u);
+  if(who){me=who;try{localStorage.setItem('yafa-who',who)}catch(e){}$('#gate').hidden=true;start();render()}
+  else $('#gate').hidden=false;
+});
+$('#gateForm').addEventListener('submit',async e=>{e.preventDefault();
+  const c=$('#gateCode').value.trim().toLowerCase().replace(/\s+/g,''),who=c.startsWith('boaz-')?'boaz':c.startsWith('shaked-')?'shaked':'';
+  if(!who){$('#gateErr').textContent='הקוד לא נכון, נסו שוב';return}
+  const u=auth.currentUser;if(!u){$('#gateErr').textContent='רגע, מתחברים… נסו שוב בעוד שנייה';return}
+  $('#gateErr').textContent='בודקים…';
+  try{await fs.collection('members').doc(u.uid).set({key:c,who,at:Date.now()});
+    me=who;try{localStorage.setItem('yafa-who',who)}catch(_){}$('#gate').hidden=true;toast('היי '+WHO[who]+'! ברוכים הבאים למירוץ');start();render()}
+  catch(err){$('#gateErr').textContent='הקוד לא נכון, נסו שוב'}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
