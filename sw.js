@@ -1,5 +1,5 @@
 // network-first, falls back to cache so the app opens offline
-const C='yafa-v4',SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png'];
+const C='yafa-v5',SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
