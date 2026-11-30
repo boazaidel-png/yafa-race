@@ -177,7 +177,7 @@ textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px
     <div class="notes" id="notes"></div>
   </section>
   <div class="status" id="status"></div>
-  <div class="foot"><button class="lnk" data-act="logout">יציאה מהמכשיר הזה</button></div>
+  <div class="foot"><button class="lnk" data-act="logout">יציאה מהמכשיר הזה</button><div class="status">גרסה 4</div></div>
 </div></main>
 
 <nav class="tabs"><div class="in">
@@ -454,12 +454,13 @@ function start(){
   const timer=setTimeout(()=>{$('#status').textContent='הנתונים עוד לא הגיעו – אולי אין אינטרנט כרגע.'},10000);
   let seeded=false;
   const sub=(ref,set,name)=>unsubs.push(ref.onSnapshot(s=>{set(s);
-      if(!s.metadata.fromCache){clearTimeout(timer);$('#status').textContent='';if(name==='cats'&&s.empty&&!seeded){seeded=true;seed()}else if(name==='cats'&&!s.empty)maybeMigrate()}
+      if(!s.metadata.fromCache){clearTimeout(timer);$('#status').textContent='';if(name==='cats'&&s.empty&&!seeded){seeded=true;seed()}}
       render()},
     er=>{clearTimeout(timer);$('#status').textContent=er.code==='permission-denied'?'אין הרשאה לנתונים. נסו לצאת ולהיכנס שוב עם הקוד.':'החיבור לנתונים נקטע. סגרו ופתחו את האפליקציה.'}));
   const docs=s=>s.docs.map(d=>({id:d.id,...d.data()}));
   sub(db.collection('cats'),s=>cats=docs(s),'cats');sub(db.collection('tasks'),s=>tasks=docs(s));sub(db.collection('notes'),s=>notes=docs(s));
   sub(db.collection('meta').doc('prefs'),s=>hidden=(s.exists&&s.data().hidden)||[]);
+  maybeMigrate();
 }
 const OLD_SEED=['t01','t02','t03','t04','t05','t06','t07','t08','t09','t10','t11','t12','t13','t14','t15','t16','t17','t18','t19','t20','t21','t22','t23','t24','t25','t26','t27'];
 const MOVE={c1:'d4',c2:'d3',c3:'d4',c4:'d3',c5:'d4'};
@@ -471,6 +472,7 @@ async function maybeMigrate(){
     const pr=db.collection('meta').doc('prefs'),p=await pr.get();
     if(p.exists&&(p.data().v||0)>=2)return;
     const ts=await db.collection('tasks').get(),b=fs.batch();
+    if(ts.empty){migrating=false;return}
     for(const[k,v]of Object.entries(SEED.cats))if(!['c6','c7','c8'].includes(k))b.set(db.collection('cats').doc(k),v);
     for(const[k,v]of Object.entries(SEED.tasks))if(k.startsWith('k'))b.set(db.collection('tasks').doc(k),v);
     ts.forEach(d=>{const x=d.data();if(!MOVE[x.cat])return;
@@ -479,7 +481,7 @@ async function maybeMigrate(){
     b.set(pr,{v:2},{merge:true});
     await b.commit();
     open=['d1'];saveOpen();toast('הרשימות עודכנו');
-  }catch(e){migrating=false}
+  }catch(e){migrating=false;toast('עדכון הרשימות לא הצליח – נסו לפתוח שוב')}
 }
 async function seed(){const b=fs.batch();
   for(const[k,v]of Object.entries(SEED.cats))b.set(db.collection('cats').doc(k),v);
